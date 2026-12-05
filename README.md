@@ -170,10 +170,13 @@ Nginx и Certbot намеренно не докеризированы: они о
 
 ```bash
 apt update
-apt install -y docker.io docker-compose-plugin
+apt install -y docker.io docker-compose-v2
+systemctl enable --now docker
 usermod -aG docker $USER
 ```
 
+В репозитории Ubuntu пакет Compose v2 называется `docker-compose-v2`; при
+установке Docker CE из официального репозитория — `docker-compose-plugin`.
 Перелогинься и проверь `docker compose version`.
 
 2. Установи Nginx:
@@ -211,15 +214,15 @@ ROLLBAR_ACCESS_TOKEN=токен_rollbar
 ROLLBAR_ENVIRONMENT=production
 ```
 
-5. Настрой хостовый Nginx. Возьми шаблон `deploy/nginx-star-burger.conf`,
+5. Настрой хостовый Nginx. Возьми HTTP-шаблон `deploy/nginx-star-burger.conf`,
    замени `server_name` и при необходимости путь `/opt/star-burger`:
 
 ```bash
 cp deploy/nginx-star-burger.conf /etc/nginx/sites-available/star-burger
-ln -s /etc/nginx/sites-available/star-burger /etc/nginx/sites-enabled/star-burger
+ln -sfn /etc/nginx/sites-available/star-burger /etc/nginx/sites-enabled/star-burger
 rm -f /etc/nginx/sites-enabled/default
 nginx -t
-systemctl reload nginx
+systemctl enable --now nginx
 ```
 
 Nginx отдаёт `/static/` из `/opt/star-burger/static/`, `/media/` из
@@ -230,6 +233,18 @@ Nginx отдаёт `/static/` из `/opt/star-burger/static/`, `/media/` из
 ```bash
 apt install -y certbot python3-certbot-nginx
 certbot --nginx -d ваш_домен
+```
+
+Certbot добавит в конфиг `listen 443 ssl`, пути к сертификату и редирект с
+HTTP на HTTPS. Готовый пример итогового конфига —
+`deploy/nginx-star-burger-ssl.conf`; используй его, если сертификат уже
+выпущен.
+
+Включи таймер автопродления и проверь его:
+
+```bash
+systemctl enable --now certbot.timer
+certbot renew --dry-run
 ```
 
 Убедись, что домен в `CSRF_TRUSTED_ORIGINS` совпадает с доменом сертификата,
