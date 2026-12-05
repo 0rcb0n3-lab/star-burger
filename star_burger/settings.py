@@ -18,6 +18,10 @@ GEOCODER_PLACE_TTL = env.int('GEOCODER_PLACE_TTL', 60 * 60 * 24)
 DEBUG = env.bool('DEBUG', False)
 
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', ['127.0.0.1', 'localhost', '80.249.144.212'])
+CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', [])
+
+USE_X_FORWARDED_HOST = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 INSTALLED_APPS = [
     'foodcartapp.apps.FoodcartappConfig',
@@ -129,15 +133,20 @@ INTERNAL_IPS = env.list('INTERNAL_IPS', ['127.0.0.1'])
 
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, "assets"),
-    os.path.join(BASE_DIR, "bundles"),
 ]
 
-ROLLBAR_ACCESS_TOKEN = os.getenv('ROLLBAR_ACCESS_TOKEN')
-ROLLBAR_ENVIRONMENT = os.getenv('ROLLBAR_ENVIRONMENT', 'development')
+BUNDLES_DIR = os.path.join(BASE_DIR, "bundles")
+if os.path.isdir(BUNDLES_DIR):
+    STATICFILES_DIRS.append(BUNDLES_DIR)
+
+ROLLBAR_ACCESS_TOKEN = env('ROLLBAR_ACCESS_TOKEN', default=None)
+ROLLBAR_ENVIRONMENT = env(
+    'ROLLBAR_ENVIRONMENT', default='development' if DEBUG else 'production'
+)
 
 ROLLBAR = {
-    'access_token': os.getenv('ROLLBAR_ACCESS_TOKEN'),
-    'environment': 'development' if DEBUG else 'production',
-    'code_version': os.getenv('GIT_SHA', '1.0.0'),
+    'access_token': ROLLBAR_ACCESS_TOKEN,
+    'environment': ROLLBAR_ENVIRONMENT,
+    'code_version': env('GIT_SHA', default='1.0.0'),
     'root': BASE_DIR,
 }

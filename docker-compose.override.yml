@@ -1,0 +1,23 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    image: star-burger-frontend
+    command: ./node_modules/.bin/parcel watch bundles-src/index.js --dist-dir bundles --public-url="./"
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./bundles-src:/app/bundles-src
+      - bundles_data:/app/bundles
+
+  web:
+    ports:
+      - "8000:8000"
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./:/app
+      - bundles_data:/app/bundles
+
+volumes:
+  bundles_data:

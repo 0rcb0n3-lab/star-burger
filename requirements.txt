@@ -8,3 +8,6 @@ Pillow==12.3.*
 environs[django]==15.2.*
 geopy==2.5.*
 requests==2.34.*
+gunicorn==27.0.*
+rollbar==1.5.*
+psycopg[binary]==3.3.*
